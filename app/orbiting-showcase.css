@@ -1,0 +1,395 @@
+/* Orbiting Showcase Component Styles - Brandmonk Aesthetic */
+
+.orbit-showcase-section {
+  position: relative;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 26px 20px 24px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, rgba(241, 245, 249, 0.8) 0%, rgba(255, 255, 255, 0.95) 70%, #ffffff 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+/* Header */
+.orbit-section-header {
+  text-align: center;
+  margin-bottom: 24px;
+  z-index: 2;
+}
+
+.orbit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.orbit-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #f97316;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);
+  display: inline-block;
+  animation: orbitDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes orbitDotPulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.orbit-badge-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.orbit-section-sub {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Orbit Universe / Container */
+.orbit-universe {
+  position: relative;
+  width: 100%;
+  max-width: 1140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+
+/* SVG Tracks */
+.orbit-svg-tracks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Central 3D Globe */
+.orbit-central-globe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 60%, #020617 100%);
+  box-shadow: 
+    0 20px 50px -10px rgba(15, 23, 42, 0.4),
+    0 0 40px rgba(30, 58, 138, 0.18),
+    inset -10px -15px 30px rgba(0, 0, 0, 0.6),
+    inset 10px 15px 25px rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 8;
+  overflow: hidden;
+}
+
+/* Halftone / Dotted matrix globe texture */
+.globe-dotted-pattern {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image: 
+    radial-gradient(circle, rgba(148, 163, 184, 0.35) 1px, transparent 1.2px),
+    radial-gradient(circle, rgba(96, 165, 250, 0.25) 1px, transparent 1.2px);
+  background-size: 14px 14px, 28px 28px;
+  background-position: 0 0, 7px 7px;
+  opacity: 0.65;
+  mask-image: radial-gradient(circle, black 65%, transparent 95%);
+  -webkit-mask-image: radial-gradient(circle, black 65%, transparent 95%);
+}
+
+.globe-ambient-glow {
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background: radial-gradient(circle at 38% 32%, rgba(59, 130, 246, 0.18) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.globe-content {
+  position: relative;
+  z-index: 2;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.globe-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+  backdrop-filter: blur(4px);
+}
+
+.globe-pill-text {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.globe-headline {
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.globe-divider {
+  width: 60px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.8), transparent);
+  margin: 2px 0;
+}
+
+.globe-location {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #94a3b8;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+/* Orbiting Cards */
+.orbit-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 14px;
+  padding: 10px 18px 10px 12px;
+  box-shadow: 
+    0 10px 25px -4px rgba(15, 23, 42, 0.08),
+    0 4px 8px -2px rgba(15, 23, 42, 0.04);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  will-change: transform, opacity;
+  white-space: nowrap;
+}
+
+.orbit-card:hover,
+.orbit-card-hovered {
+  box-shadow: 
+    0 18px 36px -6px rgba(15, 23, 42, 0.15),
+    0 8px 16px -4px rgba(15, 23, 42, 0.08);
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+.orbit-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.orbit-card:hover .orbit-card-icon {
+  transform: scale(1.08);
+}
+
+.orbit-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.orbit-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.orbit-card-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ea580c;
+  background: #fff7ed;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #fed7aa;
+  letter-spacing: 0.02em;
+}
+
+.orbit-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.orbit-card-category {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.globe-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.globe-action-link:hover {
+  background: #f97316;
+  border-color: #f97316;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.4);
+}
+
+/* Footer Info Bar */
+.orbit-section-footer {
+  width: 100%;
+  max-width: 1080px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px 0;
+  margin-top: 10px;
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  font-size: 13px;
+  color: #64748b;
+  z-index: 2;
+}
+
+.orbit-footer-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.orbit-pin-icon {
+  color: #f97316;
+}
+
+.orbit-footer-dot {
+  color: #94a3b8;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .orbit-central-globe {
+    width: 290px;
+    height: 290px;
+  }
+  .globe-headline {
+    font-size: 24px;
+  }
+  .orbit-card {
+    padding: 8px 14px 8px 10px;
+    gap: 10px;
+  }
+  .orbit-card-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .orbit-card-title {
+    font-size: 13px;
+  }
+  .orbit-card-category {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 640px) {
+  .orbit-showcase-section {
+    padding: 32px 12px 24px;
+  }
+  .orbit-central-globe {
+    width: 230px;
+    height: 230px;
+  }
+  .globe-content {
+    padding: 16px;
+    gap: 8px;
+  }
+  .globe-pill {
+    padding: 2px 10px;
+  }
+  .globe-pill-text {
+    font-size: 8.5px;
+  }
+  .globe-headline {
+    font-size: 18px;
+  }
+  .globe-location {
+    font-size: 8.5px;
+  }
+  .orbit-card {
+    padding: 6px 10px 6px 8px;
+    border-radius: 10px;
+    gap: 8px;
+  }
+  .orbit-card-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .orbit-card-title {
+    font-size: 11.5px;
+  }
+  .orbit-card-category {
+    font-size: 8px;
+  }
+  .orbit-section-footer {
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+}

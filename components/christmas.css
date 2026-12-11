@@ -1,0 +1,23 @@
+.container.christmas-appeal {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: stretch;
+  margin-block: clamp(20px, 4vw, 56px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: radial-gradient(circle at top right, #29604c, transparent 42%), #103e32;
+  color: white;
+}
+.christmas-appeal > img { width: 100%; height: 100%; max-height: 410px; object-fit: cover; }
+.christmas-appeal > div { align-self: center; padding: clamp(24px, 4vw, 52px); }
+.christmas-appeal span, .christmas-appeal a { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.christmas-appeal span { color: #ffdc99; text-transform: uppercase; font-size: 12px; letter-spacing: .14em; }
+.christmas-appeal h2 { color: #fff9ea; font-size: clamp(32px, 3.5vw, 52px); line-height: 1.08; margin: 14px 0; }
+.christmas-appeal p { color: #eef6ee; line-height: 1.6; margin: 0 0 22px; max-width: 46ch; }
+.christmas-appeal a { background: #ae2339; color: white; border: 1px solid #ef9d96; border-radius: 30px; padding: 13px 21px; }
+.christmas-appeal a:hover { background: #921b30; }
+@media (max-width: 680px) {
+  .container.christmas-appeal { grid-template-columns: 1fr; }
+  .christmas-appeal > img { height: 210px; }
+}

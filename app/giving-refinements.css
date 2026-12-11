@@ -1,0 +1,46 @@
+.donation-select{position:relative;margin:0 0 18px;min-width:0}
+.donation-select-label{display:block;font-size:13px;font-weight:500;margin-bottom:8px;color:var(--ink)}
+.donation-select-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:14px;min-height:50px}
+.donation-select-trigger svg{flex-shrink:0;transition:transform .2s}.donation-select-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.donation-select-options{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:60;max-height:min(300px,45dvh);overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--paper);box-shadow:0 14px 36px #14324f20;animation:donation-select-in .18s ease-out}
+.donation-select-options [role=option]{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:6px;color:var(--ink);font-size:13px;cursor:pointer;transition:background .15s}
+.donation-select-options [data-active=true]{background:var(--sage)}.donation-select-options [aria-selected=true]{color:var(--teal);font-weight:600}.donation-select-options svg{flex-shrink:0}
+@keyframes donation-select-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.orbit-central-globe.care-globe{background:#faf7ee;box-shadow:0 18px 50px #687b651a,inset 0 0 0 1px #e8e4d7;transition:box-shadow .3s}
+.care-globe>svg{width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.care-globe:hover>svg,.care-globe:focus-visible>svg{transform:scale(1.04)}
+.care-globe-heart{transform-origin:180px 85px;animation:care-heart 4s ease-in-out infinite}.care-globe-steam{animation:care-steam 3s ease-in-out infinite}.care-globe-flow{animation:care-flow 12s linear infinite}
+@keyframes care-heart{50%{transform:translateY(-6px) scale(1.04)}}@keyframes care-steam{50%{opacity:.4;transform:translateY(-5px)}}@keyframes care-flow{to{stroke-dashoffset:-100}}
+.orbit-section-footer{display:flex;flex-direction:column;gap:8px;align-items:center}
+@media(max-width:639px){
+ .orbit-universe{height:auto!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 16px 24px}
+ .orbit-universe .orbit-svg-tracks{display:none}
+ .orbit-universe .care-globe{position:relative;top:auto;left:auto;transform:none;width:220px;height:220px;grid-column:1/-1;justify-self:center;margin:8px 0 20px}
+ .orbit-universe .orbit-card{position:relative;left:auto;top:auto;transform:none!important;opacity:1!important;width:auto;max-width:100%;min-width:0;padding:12px 10px;z-index:auto!important}
+ .orbit-card .orbit-card-text{min-width:0}.orbit-card .orbit-card-title{white-space:normal;font-size:12px}.orbit-card .orbit-card-category{white-space:normal;font-size:8px}
+ .orbit-section-footer .orbit-footer-location{flex-wrap:wrap;justify-content:center}
+ .orbit-section-sub{font-size:11px;text-transform:none}
+}
+@media(prefers-reduced-motion:reduce){.care-globe *,.donation-select-options{animation:none!important;transition:none!important}.care-globe>svg{transform:none!important}}
+
+/* Clean selectable meal cards inside the donation form */
+.meal-selection-group{margin:0 0 18px;padding:14px;background:var(--cream);border:1px solid var(--line);border-radius:10px}
+.meal-selection-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.meal-selection-title{font-size:12px;font-weight:650;color:var(--ink)}
+.meal-reset-btn{border:0;background:transparent;padding:2px 6px;font-size:11px;font-weight:600;color:var(--muted);border-radius:4px;cursor:pointer}
+.meal-reset-btn:hover{color:var(--teal);background:var(--sage)}
+.meal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.meal-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:66px;margin:0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+.meal-card:hover{border-color:color-mix(in srgb,var(--teal) 55%,var(--line));background:color-mix(in srgb,var(--sage) 45%,var(--paper))}
+.meal-card.is-selected{border-color:var(--teal);background:var(--sage);box-shadow:inset 0 0 0 1px var(--teal)}
+.meal-card:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.meal-checkbox{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0;pointer-events:none}
+.meal-check{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted) 45%,transparent);background:var(--paper);display:grid;place-items:center;color:#fff;transition:all .15s ease}
+.meal-card.is-selected .meal-check{border-color:var(--teal);background:var(--teal)}
+.meal-name{font-size:12px;font-weight:650;color:var(--ink);padding-right:20px}
+.meal-price{font-size:13px;font-weight:700;color:var(--teal)}
+.meal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.meal-fullday{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .15s ease}
+.meal-fullday:hover{border-color:var(--teal);color:var(--teal);background:var(--sage)}
+.meal-fullday.is-selected{border-color:var(--teal);background:var(--teal);color:var(--paper)}
+.meal-total{font-size:12px;font-weight:700;color:var(--teal)}
+@media(max-width:440px){.meal-grid{grid-template-columns:1fr}.meal-card{min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:10px 36px 10px 12px}.meal-name{padding-right:0}.meal-price{margin-left:auto}}

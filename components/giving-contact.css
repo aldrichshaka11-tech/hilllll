@@ -1,0 +1,49 @@
+.wa-launch, #wa-options {
+  position: fixed;
+  inset: auto 16px max(16px, env(safe-area-inset-bottom)) auto;
+  z-index: 35;
+  margin: 0;
+  border: 0;
+  box-shadow: 0 5px 24px #002d2533;
+}
+.wa-launch {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #087b49;
+  color: white;
+  cursor: pointer;
+}
+.wa-launch .whatsapp-icon { width: 29px; height: 29px; color: white; }
+.wa-launch:hover { background: #05643c; }
+.wa-launch ~ .back-to-top { bottom: calc(64px + max(16px, env(safe-area-inset-bottom))); }
+#wa-options {
+  padding: 18px;
+  border-radius: 16px;
+  background: white;
+  color: #163d35;
+  text-align: left;
+}
+#wa-options { width: min(290px, 90vw); max-height: 85dvh; }
+#wa-options button {
+  float: right;
+  padding: 7px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+#wa-options a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #086448;
+  font-weight: 600;
+  cursor: pointer;
+}
+#wa-options a { margin-top: 12px; padding: 10px; background: #edf7ef; border-radius: 9px; }
+#wa-options a:hover { background: #d7efdf; }
+#upi-details { margin: auto; padding: 22px; width: min(340px, 94vw); border: none; border-radius: 18px; text-align: center; color: #163d35; overflow-wrap: anywhere; }
+#upi-details::backdrop { background: #03291d80; }
