@@ -23,7 +23,54 @@
 
 /* Small gestures of appreciation */
 .donation-confirmation{position:relative;animation:thank-you-arrive .35s ease-out}.donation-celebration{position:absolute;top:-24px;left:-8px;right:-8px;height:230px;overflow:hidden;pointer-events:none;z-index:2}.celebration-piece{position:absolute;top:-15px;width:5px;height:9px;opacity:0;animation:kindness-confetti 1.9s ease-out forwards}@keyframes kindness-confetti{0%{opacity:0;transform:translate(0,-8px) rotate(0)}15%{opacity:.8}75%{opacity:.55}100%{opacity:0;transform:translate(var(--drift),220px) rotate(var(--turn))}}@keyframes thank-you-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.support-banner .support-icon.kindness-button{display:grid;place-items:center;position:relative;background:transparent;flex-shrink:0;padding:0;overflow:visible}.kindness-button:hover{background:#fff5;border-color:#8fa0b4}.kindness-button.liked{color:#b9474f;border-color:#cc9597}.kindness-main-heart{transition:transform .2s ease,fill .2s ease}.kindness-button:active .kindness-main-heart{transform:scale(.92)}.kindness-burst{position:absolute;inset:0;pointer-events:none;color:#c34954}.kindness-burst svg{position:absolute;left:calc(50% - 8px);top:35%;opacity:0;animation:kindness-heart-rise 1s ease-out forwards}@keyframes kindness-heart-rise{0%{opacity:0;transform:translate(0,0) scale(.65)}20%{opacity:.85}100%{opacity:0;transform:translate(var(--heart-drift),-80px) scale(1.1)}}.whatsapp-icon{flex-shrink:0}
+.support-banner .support-icon.kindness-button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  overflow: visible;
+  background: #111923;
+  color: #ff1260;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kindness-button[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; }
+.kindness-button:focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
+.kindness-main-heart { position: relative; z-index: 1; }
+.kindness-button:active .kindness-main-heart { transform: scale(.84); }
+.kindness-main-heart[data-pop=true] { animation: kindness-pop .42s ease-out; }
+@keyframes kindness-pop {
+  0% { transform: scale(.75); }
+  42% { transform: scale(1.22); }
+  70% { transform: scale(.94); }
+}
+.kindness-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: kindness-fade calc(var(--flight) + 55ms) linear;
+}
+.kindness-burst svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  animation: kindness-fly var(--flight) cubic-bezier(.16,.76,.36,1) both;
+}
+@keyframes kindness-fade {
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes kindness-fly {
+  from { transform: translate(-50%, -50%) scale(.12); }
+  55% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--tilt)) scale(1); }
+  to { transform: translate(-50%, -50%) translate(calc(var(--dx) * 1.22), calc(var(--dy) * 1.22)) rotate(var(--tilt)) scale(0); }
+}
+.whatsapp-icon{flex-shrink:0}
 .site-footer .legacy-links{font-size:12px;color:var(--ink);padding-top:20px;padding-bottom:28px;border-top:1px solid var(--line)}.legacy-links summary{display:inline-flex;align-items:center;gap:16px;min-height:44px;padding:9px 14px;border:1px solid #bfc9d5;border-radius:4px;list-style:none;font-size:13px;font-weight:600;background:#e6ebf1;cursor:pointer}.legacy-links summary::-webkit-details-marker{display:none}.legacy-links summary:hover{background:#d8e0e9}.legacy-links details[open] summary svg{transform:rotate(180deg)}.legacy-links details>div{display:flex;flex-wrap:wrap;gap:12px 24px;padding-top:18px}.legacy-links details>div a{color:#35485f;line-height:1.7;font-size:12px}.legacy-links details>div a:hover{text-decoration:underline}
 @media(max-width:950px){.support-banner .support-icon.kindness-button{width:68px;height:68px}.kindness-main-heart{width:32px;height:32px}}@media(max-width:700px){.legacy-links details>div{display:grid;gap:12px}.legacy-links summary{width:100%;justify-content:space-between}.support-banner .container{gap:24px}.donation-celebration{height:200px}}
 @media(prefers-reduced-motion:reduce){.donation-celebration,.kindness-burst{display:none}}

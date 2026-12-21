@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Heart } from 'lucide-react';
 
 export function DonationCelebration() {
@@ -13,21 +13,53 @@ export function DonationCelebration() {
   return <div className="donation-celebration" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i} className="celebration-piece" style={{ left: `${5 + (i * 37 % 90)}%`, '--drift': `${(i % 5 - 2) * 14}px`, '--turn': `${i % 2 ? 240 : -210}deg`, animationDelay: `${i % 6 * .09}s`, backgroundColor: ['#c9a754', '#8db5a0', '#e5d9a9', '#dca08b'][i % 4], borderRadius: i % 3 === 0 ? '50%' : '1px' } as CSSProperties}/>)}</div>;
 }
 
+// Pick one rhythm per press, then vary each heart within its slice of the ring.
+function heartBurst() {
+  const spread = Math.random();
+  const count = Math.round(20 - spread * 13);
+  const rotation = Math.random() * 2 * Math.PI;
+  const duration = 530 + spread * 360;
+  const hearts = Array.from({ length: count }, (_, i) => {
+    const angle = rotation + (i + Math.random() * .24) * 2 * Math.PI / count;
+    const radius = (66 + spread * 54) * (.88 + Math.random() * .24);
+    return {
+      '--dx': `${Math.cos(angle) * radius}px`,
+      '--dy': `${Math.sin(angle) * radius}px`,
+      '--tilt': `${Math.random() * 64 - 32}deg`,
+      '--size': `${19 + Math.random() * 14}px`,
+      animationDelay: `${Math.random() * 55}ms`,
+    } as CSSProperties;
+  });
+  return { hearts, duration };
+}
+
 export function KindnessHeart() {
-  const [liked, setLiked] = useState(false); const [burst, setBurst] = useState(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  function like() {
-    if (timer.current) clearTimeout(timer.current);
+  const [liked, setLiked] = useState(false);
+  const [burst, setBurst] = useState<ReturnType<typeof heartBurst> | null>(null);
+
+  function toggleLike() {
     setLiked(current => !current);
-    if (liked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setBurst(0); return; }
-    setBurst(current => current + 1);
-    timer.current = setTimeout(() => { setBurst(0); timer.current = null; }, 1400);
+    setBurst(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : heartBurst());
   }
-  return <button type="button" className={`support-icon kindness-button ${liked ? 'liked' : ''}`} aria-label={liked ? 'Unlike this cause' : 'Like this cause'} aria-pressed={liked} onClick={like}>
-    <Heart className="kindness-main-heart" size={46} strokeWidth={1.3} fill={liked ? 'currentColor' : 'none'}/>
-    {burst > 0 && <span key={burst} className="kindness-burst" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <Heart key={i} size={13 + i % 3 * 3} fill="currentColor" style={{ '--heart-drift': `${(i - 2) * 19}px`, animationDelay: `${i * .06}s` } as CSSProperties}/>)}</span>}
-  </button>;
+
+  return (
+    <button type="button" className="support-icon kindness-button" aria-label="Like this cause"
+      aria-pressed={liked} onClick={toggleLike}>
+      <Heart key={String(liked)} className="kindness-main-heart" size={38} fill="currentColor"
+        strokeWidth={1} aria-hidden="true" data-pop={!!burst}/>
+      {burst && (
+        <span key={`burst-${liked}`} className="kindness-burst" aria-hidden="true"
+          style={{ '--flight': `${burst.duration}ms` } as CSSProperties}
+          onAnimationEnd={event => {
+            if (event.target === event.currentTarget) setBurst(null);
+          }}>
+          {burst.hearts.map((style, i) => (
+            <Heart key={i} fill="currentColor" strokeWidth={1} style={style}/>
+          ))}
+        </span>
+      )}
+    </button>
+  );
 }
 
 export function WhatsAppIcon() {

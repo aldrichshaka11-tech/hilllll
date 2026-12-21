@@ -137,9 +137,21 @@
 .site-view .section-donation .charity-quote blockquote { color: var(--teal); }
 .site-view .section-donation .charity-quote figcaption { color: var(--muted); }
 .site-view .charity-quote { border-color: var(--teal); color: var(--teal); }
-.site-view .support-banner { background: var(--accent-soft); color: var(--ink); padding: 46px 0; }
+.site-view .support-banner { background: var(--accent-soft); color: var(--ink); padding: 46px 0; overflow: clip; }
 .site-view .support-banner p, .site-view .support-banner .eyebrow { color: var(--muted); }
-.site-view .support-banner .support-icon { color: var(--teal); border-color: var(--line); }
+/* Keep the largest ring inside the banner and clear of its copy. */
+.support-banner .kindness-burst { transform: scale(.72); }
+@media (min-width: 701px) {
+  .support-banner .kindness-button { margin-inline: 48px; }
+}
+@media (min-width: 701px) and (max-width: 950px) {
+  .support-banner .kindness-button { margin-inline: 28px; }
+  .support-banner .kindness-burst { transform: scale(.56); }
+}
+@media (max-width: 700px) {
+  .support-banner .kindness-button { align-self: center; margin-block: 28px 38px; }
+  .support-banner .kindness-burst { transform: scale(.57); }
+}
 .site-view .support-banner .cream-button { background: var(--teal); color: var(--paper); border-color: var(--teal); }
 .site-view .charity-footer { background: var(--paper); color: var(--ink); padding: 44px 0 18px; }
 .footer-overview { display: grid; grid-template-columns: .85fr 2fr; gap: 45px; padding-bottom: 28px; }
