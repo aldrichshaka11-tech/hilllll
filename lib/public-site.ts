@@ -11,7 +11,7 @@ export async function loadPublicSite() {
   } catch (error) {
     // Never log a connection string, query, or raw database error.
     const code = error instanceof Error && 'code' in error ? String(error.code) : '';
-    const reason = !process.env.DATABASE_URL ? 'missing DATABASE_URL'
+    const reason = error instanceof Error && error.message === 'Missing runtime database URL.' ? 'missing runtime database URL'
       : error instanceof Error && error.message === 'Use a restricted runtime database role.' ? 'privileged database role'
       : error instanceof Error && error.message.startsWith('Run npm run db:migrate') ? 'schema not migrated'
       : /^[A-Z0-9_]{5,30}$/.test(code) ? code : 'site content unavailable';

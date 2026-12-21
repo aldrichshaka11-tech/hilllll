@@ -5,9 +5,11 @@ import { prepareSite } from './site-content.ts';
 
 const globalDb = globalThis as unknown as { hillPool?: Pool; hillInit?: Promise<void> };
 function pool() {
-  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required. Run npm run setup:local.');
+  // Prefer the restricted app role over the URL managed by the Neon integration.
+  const connectionString = (process.env.APP_DATABASE_URL ?? process.env.DATABASE_URL)?.trim();
+  if (!connectionString) throw new Error('Missing runtime database URL.');
   if(!globalDb.hillPool){
-    const p=new Pool({...databaseConnection(process.env.DATABASE_URL,process.env.DATABASE_SSL_CA),max:8,connectionTimeoutMillis:5000,idleTimeoutMillis:30000,statement_timeout:15000,query_timeout:20000});
+    const p=new Pool({...databaseConnection(connectionString,process.env.DATABASE_SSL_CA),max:8,connectionTimeoutMillis:5000,idleTimeoutMillis:30000,statement_timeout:15000,query_timeout:20000});
     p.on('error',()=>console.error('An idle database connection was lost.'));
     globalDb.hillPool=p;
   }
