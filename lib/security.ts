@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, scrypt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { RequestError } from './request.ts';
+import { compare, truncates } from 'bcryptjs';
 
 export const SESSION_MAX_AGE_SECONDS = 6 * 3600;
 
@@ -25,7 +26,14 @@ export async function hashPasswordAsync(password: string): Promise<string> {
   );
   return `scrypt:${salt}:${key.toString('hex')}`;
 }
+// Accept only the pgcrypto format and cost used for database-provisioned admins.
+export const PG_BCRYPT_FORMAT = /^\$2a\$12\$[./A-Za-z0-9]{53}$/;
 export async function verifyPasswordAsync(password:string,encoded:string) {
+  if (PG_BCRYPT_FORMAT.test(encoded)) {
+    // PostgreSQL bcrypt truncates at 72 bytes and treats NUL as an end marker.
+    if (password.includes('\0') || truncates(password)) return false;
+    return compare(password, encoded);
+  }
   const [kind,salt,hash]=(encoded || '').split(':');
   if(kind!=='scrypt'||!salt||salt.length>128||!/^[a-f0-9]{128}$/.test(hash||'')||password.length>256) {
     await new Promise<Buffer>((resolve,reject)=>scrypt('dummy-pass','dummy-salt-constant',64,(error,key)=>error?reject(error):resolve(key))).catch(()=>{});

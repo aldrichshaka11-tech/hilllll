@@ -1,11 +1,11 @@
 import type { Pool } from 'pg';
-import { hashPasswordAsync, hashToken } from './security.ts';
+import { hashPasswordAsync, hashToken, PG_BCRYPT_FORMAT } from './security.ts';
 import { publicDeployment } from './client-identity.ts';
 import { validTotpSecret } from './totp.ts';
 export type AdminAccount={username:string;passwordHash:string;totpSecret?:string;databaseManaged?:boolean};
 const SCRYPT_FORMAT = /^scrypt:[^:\s]{8,128}:[a-f0-9]{128}$/;
 
-function validAccount(a: unknown): a is AdminAccount {
+function validAccount(a: unknown, allowPgBcrypt = false): a is AdminAccount {
   if (!a || typeof a !== 'object') return false;
   const item = a as Record<string, unknown>;
   return (
@@ -14,7 +14,7 @@ function validAccount(a: unknown): a is AdminAccount {
     item.username === item.username.trim() &&
     item.username.length <= 100 &&
     typeof item.passwordHash === 'string' &&
-    SCRYPT_FORMAT.test(item.passwordHash) &&
+    (SCRYPT_FORMAT.test(item.passwordHash) || (allowPgBcrypt && PG_BCRYPT_FORMAT.test(item.passwordHash))) &&
     (item.totpSecret === undefined || (typeof item.totpSecret === 'string' && validTotpSecret(item.totpSecret)))
   );
 }
@@ -24,7 +24,7 @@ export function adminAccounts():AdminAccount[] {
   try{
     accounts=process.env.ADMIN_ACCOUNTS_JSON?JSON.parse(process.env.ADMIN_ACCOUNTS_JSON):[{username:process.env.ADMIN_USERNAME,passwordHash:process.env.ADMIN_PASSWORD_HASH,totpSecret:process.env.ADMIN_TOTP_SECRET||undefined}];
     if(!Array.isArray(accounts)||!accounts.length||accounts.length>20)return [];
-    if(!accounts.every(validAccount))return [];
+    if(!accounts.every(account => validAccount(account)))return [];
     if(new Set(accounts.map(a=>a.username)).size!==accounts.length)return [];
     return accounts.map(({username,passwordHash,totpSecret}) => ({username,passwordHash,totpSecret}));
   }catch{return [];}
@@ -56,7 +56,7 @@ export async function resolveAdminAccounts(pool: Pool): Promise<AdminAccount[]> 
   if (managed.rowCount) {
     return managed.rows.map(row => ({
       username:row.username, passwordHash:row.password_hash, databaseManaged:true
-    })).filter(validAccount);
+    })).filter(account => validAccount(account, true));
   }
   const direct = adminAccounts();
   if (direct.length) return direct;
