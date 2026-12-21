@@ -14,8 +14,9 @@ export async function migrateDatabase(connectionString) {
     await c.query('INSERT INTO schema_migrations(version) VALUES(2),(3) ON CONFLICT DO NOTHING');
     const seed=JSON.parse(readFileSync(resolve('data/seed.json'),'utf8'));
     await c.query('INSERT INTO site_content(id,draft,published,published_at) VALUES(1,$1,$1,now()) ON CONFLICT DO NOTHING',[JSON.stringify(seed)]);
-    if (process.env.DATABASE_URL) {
-      const role = decodeURIComponent(new URL(process.env.DATABASE_URL).username);
+    const runtimeUrl = process.env.APP_DATABASE_URL ?? process.env.DATABASE_URL;
+    if (runtimeUrl) {
+      const role = decodeURIComponent(new URL(runtimeUrl).username);
       if (role) {
         const {rows} = await c.query("SELECT format('GRANT SELECT, INSERT, UPDATE ON TABLE public.admin_credentials TO %I', $1::text) AS ddl",[role]);
         await c.query(rows[0].ddl);

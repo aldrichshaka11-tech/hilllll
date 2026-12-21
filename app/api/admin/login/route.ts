@@ -11,12 +11,15 @@ import { readJson,RequestError } from '@/lib/request';
 
 export async function POST(request:Request) {
   if(!sameOrigin(request))return NextResponse.json({error:'Request not allowed.'},{status:403});
+  let stage = 'database';
   try {
     const p = await db();
+    stage = 'credentials';
     const accounts = await resolveAdminAccounts(p);
     if (!isAdminAuthReady(accounts)) return NextResponse.json({error:'Administrator sign-in requires secure configuration. Contact the site administrator.'},{status:503});
     const input=z.object({username:z.string().trim().min(1).max(100),password:z.string().max(256),code:z.string().max(6).default('')}).safeParse(await readJson(request));
     if(!input.success)return NextResponse.json({error:'Enter valid sign-in details.'},{status:400});
+    stage = 'rate limit';
     const source=clientIdentity(request),identity=hashToken(input.data.username);
     // Dual-tier rate limiting:
     // Tier 1 (IP source): 60 attempts in 900s protects shared NAT/corporate egress IPs.
@@ -27,6 +30,7 @@ export async function POST(request:Request) {
     const verified=await verifyPasswordAsync(input.data.password,(account||accounts[0]).passwordHash);
     const step=account?.totpSecret?verifyTotp(account.totpSecret,input.data.code):null;
     if(!account||!verified||(account.totpSecret&&step===null))return NextResponse.json({error:'Incorrect sign-in details or authentication code.'},{status:401});
+    stage = 'session';
     const token=newToken(),client=await p.connect();
     try {
       await client.query('BEGIN');
@@ -41,5 +45,11 @@ export async function POST(request:Request) {
     }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
     (await cookies()).set(COOKIE,token,sessionCookieOptions());
     return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
-  }catch(error){return NextResponse.json({error:error instanceof RequestError?error.message:'Login is unavailable. Please try again.'},{status:error instanceof RequestError?error.status:503});}
+  } catch (error) {
+    if (error instanceof RequestError) return NextResponse.json({error:error.message},{status:error.status});
+    // Keep credentials, SQL and connection details out of logs and client responses.
+    const code = error instanceof Error && 'code' in error ? String(error.code) : '';
+    console.error('Admin sign-in failed', stage, /^[A-Z0-9]{5}$/.test(code) ? code : 'unavailable');
+    return NextResponse.json({error:'Login is unavailable. Please try again.'},{status:503});
+  }
 }

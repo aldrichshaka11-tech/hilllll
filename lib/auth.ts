@@ -10,9 +10,10 @@ export async function adminIdentity(): Promise<string | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token || !regexToken.test(token)) return null;
   const p = await db();
+  const { rows } = await p.query('SELECT auth_epoch FROM admin_sessions WHERE token_hash=$1 AND expires_at>now()', [hashToken(token)]);
+  if (!rows.length) return null;
   const accounts = await resolveAdminAccounts(p);
   if (!isAdminAuthReady(accounts)) return null;
-  const { rows } = await p.query('SELECT auth_epoch FROM admin_sessions WHERE token_hash=$1 AND expires_at>now()', [hashToken(token)]);
   return accounts.find(account => accountEpoch(account) === rows[0]?.auth_epoch)?.username || null;
 }
 
