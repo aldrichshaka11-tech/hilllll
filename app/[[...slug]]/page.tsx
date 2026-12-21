@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getSite } from '@/lib/db';
+import { loadPublicSite } from '@/lib/public-site';
 import { SiteView } from '@/components/site-view';
 import { FaqContent } from '@/components/faq-content';
 import { faqPage } from '@/lib/faq';
@@ -11,12 +11,12 @@ import { generatePageStructuredData, serializeJsonLd } from '@/lib/structured-da
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug?: string[] }> };
 
-const getCachedPublishedSite = cache(async () => getSite());
+const getCachedPublishedSite = cache(loadPublicSite);
 
 const findPageForRoute = cache(async (route: string) => {
-  const { site } = await getCachedPublishedSite();
+  const { site, readOnly } = await getCachedPublishedSite();
   const page = route === '/faq' ? faqPage() : site.pages.find(p => p.path === route);
-  return { site, page };
+  return { site, page, readOnly };
 });
 
 async function findPage(params: Props['params']) {
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PublicPage({ params }: Props) {
-  const { site, page } = await findPage(params);
+  const { site, page, readOnly } = await findPage(params);
   if (!page || page.hidden) notFound();
   const origin = process.env.SITE_URL || 'http://localhost:3000';
   const structuredData = page.path !== '/faq' ? generatePageStructuredData(page, site, origin) : null;
@@ -53,6 +53,7 @@ export default async function PublicPage({ params }: Props) {
       )}
       <SiteView
         site={viewSite}
+        readOnly={readOnly}
         page={page}
         isDecember={isDecember}
       >
