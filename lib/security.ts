@@ -10,21 +10,25 @@ export function validSignature(body: string, signature: string, secret: string) 
   if (!/^[a-f0-9]{64}$/.test(signature) || !secret) return false;
   return timingSafeEqual(Buffer.from(signature, 'hex'), createHmac('sha256', secret).update(body).digest());
 }
+// Fixed profiles prevent a stored hash from selecting arbitrary work factors.
+function scryptOptions(kind: string) {
+  return kind === 'scrypt-v2' ? { N: 16384, r: 8, p: 5 } : {};
+}
 export function verifyPassword(password: string, encoded: string) {
   const [kind, salt, hash] = (encoded || '').split(':');
-  if (kind !== 'scrypt' || !salt || !/^[a-f0-9]{128}$/.test(hash || '') || password.length > 256) {
+  if (!['scrypt', 'scrypt-v2'].includes(kind) || !salt || !/^[a-f0-9]{128}$/.test(hash || '') || password.length > 256) {
     scryptSync('dummy-fallback-pass', 'dummy-salt-constant', 64);
     return false;
   }
-  const actual = scryptSync(password, salt, 64);
+  const actual = scryptSync(password, salt, 64, scryptOptions(kind));
   return timingSafeEqual(actual, Buffer.from(hash, 'hex'));
 }
-export async function hashPasswordAsync(password: string): Promise<string> {
+export async function hashPasswordAsync(password: string, kind: 'scrypt' | 'scrypt-v2' = 'scrypt'): Promise<string> {
   const salt = randomBytes(16).toString('hex');
   const key = await new Promise<Buffer>((resolve, reject) =>
-    scrypt(password, salt, 64, (error, derived) => (error ? reject(error) : resolve(derived)))
+    scrypt(password, salt, 64, scryptOptions(kind), (error, derived) => (error ? reject(error) : resolve(derived)))
   );
-  return `scrypt:${salt}:${key.toString('hex')}`;
+  return `${kind}:${salt}:${key.toString('hex')}`;
 }
 // Accept only the pgcrypto format and cost used for database-provisioned admins.
 export const PG_BCRYPT_FORMAT = /^\$2a\$12\$[./A-Za-z0-9]{53}$/;
@@ -35,11 +39,11 @@ export async function verifyPasswordAsync(password:string,encoded:string) {
     return compare(password, encoded);
   }
   const [kind,salt,hash]=(encoded || '').split(':');
-  if(kind!=='scrypt'||!salt||salt.length>128||!/^[a-f0-9]{128}$/.test(hash||'')||password.length>256) {
+  if(!['scrypt','scrypt-v2'].includes(kind)||!salt||salt.length>128||!/^[a-f0-9]{128}$/.test(hash||'')||password.length>256) {
     await new Promise<Buffer>((resolve,reject)=>scrypt('dummy-pass','dummy-salt-constant',64,(error,key)=>error?reject(error):resolve(key))).catch(()=>{});
     return false;
   }
-  try{const actual=await new Promise<Buffer>((resolve,reject)=>scrypt(password,salt,64,(error,key)=>error?reject(error):resolve(key)));return timingSafeEqual(actual,Buffer.from(hash,'hex'));}catch{return false;}
+  try{const actual=await new Promise<Buffer>((resolve,reject)=>scrypt(password,salt,64,scryptOptions(kind),(error,key)=>error?reject(error):resolve(key)));return timingSafeEqual(actual,Buffer.from(hash,'hex'));}catch{return false;}
 }
 export function timingSafeEqualStrings(a: string, b: string): boolean {
   if (typeof a !== 'string' || typeof b !== 'string') return false;

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ChangePassword } from './change-password';
 import { ArrowDownUp, Download, LoaderCircle, RefreshCw, FileText, X } from 'lucide-react';
 import { reportColumns, reportQuerySchema, dateRange, reportCell, istDate, money, reportDate, reportFilterKey, type ReportColumn, type ReportData, type ReportPoint, type ReportQuery } from '@/lib/report-model';
 
@@ -13,7 +14,7 @@ function Chart({title,points,kind='trend'}:{title:string;points:ReportPoint[];ki
   </>}</section>;
 }
 
-export function DonationReports({theme}:{theme:'warm'|'blue'}){
+export function DonationReports({theme,canChangePassword}:{theme:'warm'|'blue';canChangePassword:boolean}){
   const defaults = reportQuerySchema.parse({ mode: 'live', period: 'daily' });
   const [draft, setDraft] = useState<ReportQuery>(defaults);
   const [query, setQuery] = useState<ReportQuery>(defaults);
@@ -97,7 +98,9 @@ export function DonationReports({theme}:{theme:'warm'|'blue'}){
   const filtersChanged = reportFilterKey(draft) !== reportFilterKey(query);
 
   return <main className="admin-workspace reports-page" data-theme={theme}>
-    <header className="reports-heading"><div><button type="button" className="admin-button" onClick={async () => {
+    <header className="reports-heading"><div>
+    {canChangePassword && !signedOut && <ChangePassword/>}
+    <button type="button" className="admin-button" onClick={async () => {
       try {
         const response = await fetch('/api/admin/logout', { method: 'POST' });
         if (!response.ok) throw new Error();

@@ -3,7 +3,7 @@ import { hashPasswordAsync, hashToken, PG_BCRYPT_FORMAT } from './security.ts';
 import { publicDeployment } from './client-identity.ts';
 import { validTotpSecret } from './totp.ts';
 export type AdminAccount={username:string;passwordHash:string;totpSecret?:string;databaseManaged?:boolean};
-const SCRYPT_FORMAT = /^scrypt:[^:\s]{8,128}:[a-f0-9]{128}$/;
+const SCRYPT_FORMAT = /^scrypt(?:-v2)?:[^:\s]{8,128}:[a-f0-9]{128}$/;
 
 function validAccount(a: unknown, allowPgBcrypt = false): a is AdminAccount {
   if (!a || typeof a !== 'object') return false;
