@@ -39,6 +39,9 @@ export default async function PublicPage({ params }: Props) {
   const origin = process.env.SITE_URL || 'http://localhost:3000';
   const structuredData = page.path !== '/faq' ? generatePageStructuredData(page, site, origin) : null;
   const viewSite = { ...site, media: [], pages: site.pages.map(p => ({ ...p, sections: [], sourceUrl: '' })) };
+  // Use the charity's local calendar on the server so the banner hydrates consistently.
+  const isDecember = page.path === '/' &&
+    new Intl.DateTimeFormat('en-IN', { month: 'numeric', timeZone: 'Asia/Kolkata' }).format() === '12';
 
   return (
     <>
@@ -51,6 +54,7 @@ export default async function PublicPage({ params }: Props) {
       <SiteView
         site={viewSite}
         page={page}
+        isDecember={isDecember}
       >
         {page.path === '/faq' && <FaqContent site={site} />}
       </SiteView>

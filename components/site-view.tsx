@@ -10,8 +10,7 @@ import { OrbitingShowcase } from './orbiting-showcase';
 import { DonationRibbon } from './donation-ribbon';
 import { DonationNotice } from './donation-notice';
 import { WhatsAppChat, whatsappNumber } from './giving-contact';
-import { TreePine } from 'lucide-react';
-import './christmas.css';
+import { ChristmasAppeal, ChristmasRibbon } from './christmas';
 import { SiteFooter } from './site-footer';
 import { LocationsSection } from './locations-section';
 import { AlumniStrip } from './alumni-strip';
@@ -28,7 +27,7 @@ function Photo({ src, alt, priority = false, className = '', sizes = '(max-width
 function SiteLink({ href, children, className = '', onClick }: { href: string; children: React.ReactNode; className?: string; onClick?: () => void }) {
   return <Link href={href || '/contact'} className={className} onClick={onClick} {...(href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{children}</Link>;
 }
-export function SiteView({ site, page, onEdit, onAdd, children }: { children?: React.ReactNode; site: Site; page: Page; onEdit?: (id: string) => void; onAdd?: (afterId: string | null) => void }) {
+export function SiteView({ site, page, isDecember = false, onEdit, onAdd, children }: { children?: React.ReactNode; site: Site; page: Page; isDecember?: boolean; onEdit?: (id: string) => void; onAdd?: (afterId: string | null) => void }) {
   const lightboxTrigger = useRef<HTMLButtonElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -42,6 +41,7 @@ export function SiteView({ site, page, onEdit, onAdd, children }: { children?: R
   const closeNavigation = () => { cancelHover(); setOpenDropdown(null); setMobile(false); };
   const s = site.settings; const copy = { ...DEFAULT_COPY, ...s.copy }; const home = page.path === '/';
   const phone = whatsappNumber(s.social);
+  const christmasActive = home && s.packages?.some(p => p.id === 'christmas-appeal' && p.active);
   const leadingDonation = page.kind === 'donate' ? page.sections.find(section => section.type === 'donation') : undefined;
   const dynamicBackdrop = (selectedPackageId && PACKAGE_BACKGROUND_IMAGES[selectedPackageId]) || page.heroImage;
 
@@ -84,7 +84,7 @@ export function SiteView({ site, page, onEdit, onAdd, children }: { children?: R
   const edit = (id: string) => onEdit && <button className="edit-marker" onClick={() => onEdit(id)} aria-label={`Edit ${id === 'hero' ? 'page introduction' : 'section'}`}><Pencil size={14}/><span>Edit</span></button>;
   return <div className={`site-view ${onEdit ? 'editing' : ''}`} data-theme={s.theme || 'blue'}>
     <a href="#main" className="skip-link">Skip to content</a>
-    {!leadingDonation && <DonationRibbon/>}
+    {!leadingDonation && (christmasActive && isDecember ? <ChristmasRibbon/> : <DonationRibbon/>)}
     <header ref={headerRef} className="site-header"><div className="container header-inner">
       <Link href="/" className="brand" onClick={closeNavigation} aria-label={`${s.name} home`}><Image src={s.logo} alt={s.name} width={313} height={75} quality={100} priority unoptimized/></Link>
       <nav aria-label="Main navigation" className={mobile ? 'main-nav open' : 'main-nav'}>
@@ -112,18 +112,8 @@ export function SiteView({ site, page, onEdit, onAdd, children }: { children?: R
     {!onEdit && !leadingDonation && <DonationNotice/>}
     <main id="main" className="page-enter" key={page.path}>
       {home ? <>
-        <section className="home-hero editable"><HomeBanner page={page} settings={s} editing={!!onEdit}/>{edit('hero')}</section>
-        {s.packages?.some(p => p.id === 'christmas-appeal' && p.active) && (
-          <section className="container christmas-appeal">
-            <Photo src="/media/legacy/img-img-event2.jpg" alt="Christmas celebration at Hill Charity" sizes="(max-width: 680px) 100vw, 44vw"/>
-            <div>
-              <span><TreePine aria-hidden="true" size={20}/>Christmas appeal</span>
-              <h2>Share a Christmas meal</h2>
-              <p>Help bring new clothes, sweets and a festive meal to children and elders at Hill Charity.</p>
-              <Link href="/donate?package=christmas-appeal">Give this Christmas <ArrowRight size={18}/></Link>
-            </div>
-          </section>
-        )}
+        <section className="home-hero editable"><HomeBanner page={page} settings={s} editing={!!onEdit} snowfall={isDecember && christmasActive}/>{edit('hero')}</section>
+        {christmasActive && <ChristmasAppeal/>}
         <OrbitingShowcase />
       </> : leadingDonation ? <section id={leadingDonation.id} className="give-stage">
         <div className="give-layout">

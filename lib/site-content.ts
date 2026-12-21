@@ -17,6 +17,9 @@ export function homeSlides(page: Page): NonNullable<Page['heroSlides']> {
 // historical content. Empty report pages return once documents are published.
 export function prepareSite(site: Site, draft = false): Site {
   site = diversifyHeroPhotos(removeBrandedMedia(site));
+  // Older publications still store the page under the source of the permanent redirect.
+  const tuticorinPath = '/hill-charity-in-tuticorn';
+  const useLegacyPage = !draft && !site.pages.some(page => page.path === tuticorinPath);
   // Adapt stored campaigns without changing past orders or published records.
   const packages = site.settings.packages?.length ? site.settings.packages : DEFAULT_PACKAGES;
   const christmas = DEFAULT_PACKAGES.find(pack => pack.id === 'christmas-appeal')!;
@@ -41,6 +44,7 @@ export function prepareSite(site: Site, draft = false): Site {
     logo: site.settings.logo === '/media/legacy/hill-charity-logo.svg' ? '/media/legacy/img-logo-logo.png' : site.settings.logo,
     navigation: site.settings.navigation.filter(n => visibleLink(n.href)).map(n => ({ ...n, children: n.children.filter(c => visibleLink(c.href)) }))
   }, pages: site.pages.filter(p => !hidden.has(p.path)).map(p => ({ ...p,
+    ...(useLegacyPage && p.path === '/nesakarangal-charity-in-tuticorin' ? { path: tuticorinPath } : {}),
     ...(p.path === '/donate' ? { description: p.description.replace(/via secure Razorpay checkout/gi, 'by UPI or bank transfer') } : {}),
     ...(p.path === '/' ? { heroSlides: homeSlides(p) } : {}),
     sections: p.sections.map(section => {

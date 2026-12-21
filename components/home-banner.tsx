@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, HandHeart, Pause, Play, Users, X } from 'lucide-react';
 import type { Page, Site } from '@/lib/model';
 import { homeSlides } from '@/lib/site-content';
 import { videoEmbed } from '@/lib/hero-media';
@@ -13,7 +13,12 @@ const carouselPhotos: Record<string, string> = {
   '/media/legacy/img-img-home.png': '/media/legacy/home-classroom.webp',
   '/media/legacy/img-img-slider8.jpg': '/media/legacy/home-community.webp',
 };
-export function HomeBanner({ page, settings, editing = false }: { page: Page; settings: Site['settings']; editing?: boolean }) {
+export function HomeBanner({ page, settings, editing = false, snowfall = false }: {
+  page: Page;
+  settings: Site['settings'];
+  editing?: boolean;
+  snowfall?: boolean;
+}) {
   const configuredSlides = homeSlides(page).filter(slide => slide.image);
   const slides = configuredSlides.length ? configuredSlides : page.heroImage ? [{ image: page.heroImage, alt: page.heroAlt, title: '', summary: '', video: '' }] : [];
   const [index, setIndex] = useState(0);
@@ -27,6 +32,8 @@ export function HomeBanner({ page, settings, editing = false }: { page: Page; se
   const trigger = useRef<HTMLButtonElement>(null);
   const current = Math.min(index, Math.max(0, slides.length - 1));
   const slide = slides[current];
+  const showSnow = snowfall && !reduced && !editing;
+  const motionLabel = slides.length > 1 ? 'slideshow' : 'snowfall';
   const rotating = slides.length > 1 && !paused && !hovered && !focused && !reduced && !hidden && !video && !editing;
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,6 +67,7 @@ export function HomeBanner({ page, settings, editing = false }: { page: Page; se
         </div>)}
       </div>
       <div className="banner-shade"/>
+      {showSnow && <div className="christmas-snow" aria-hidden="true" data-paused={paused || hidden || !!video}/>}
       <div className="container banner-content">
         <div className="banner-copy" aria-live={rotating ? 'off' : 'polite'} aria-atomic="true">
           <div className="eyebrow">{page.eyebrow}</div>
@@ -69,18 +77,34 @@ export function HomeBanner({ page, settings, editing = false }: { page: Page; se
         </div>
         {slide?.video && videoEmbed(slide.video) && <button ref={trigger} className="banner-play" aria-label="Play story video" onClick={() => { setVideo(videoEmbed(slide.video)); }}><Play size={28} fill="currentColor"/><span>Watch our story</span></button>}
       </div>
-      <div className="container banner-bottom">{slides.length > 1 && <div className="banner-controls">
+      <div className="container banner-bottom">{(slides.length > 1 || showSnow) && <div className="banner-controls">
+        {slides.length > 1 && <>
         <button aria-label="Previous slide" onClick={() => choose(current - 1)}><ChevronLeft size={19}/></button>
         <div className="banner-dots">{slides.map((_, i) => <button key={i} aria-label={`Show slide ${i + 1}`} aria-pressed={i === current} onClick={() => choose(i)}><span/></button>)}</div>
         <span className="banner-count">{String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
         <button aria-label="Next slide" onClick={() => choose(current + 1)}><ChevronRight size={19}/></button>
-        <button aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'} aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? <Play size={17}/> : <Pause size={17}/>}</button>
+        </>}
+        <button aria-label={`${paused ? 'Resume' : 'Pause'} ${motionLabel}`} aria-pressed={paused}
+          aria-description={showSnow && slides.length > 1 ? 'Also controls snowfall' : undefined}
+          onClick={() => setPaused(value => !value)}>{paused ? <Play size={17}/> : <Pause size={17}/>}</button>
       </div>}</div>
     </div>
     <nav className="container home-pathways" aria-label="Ways to help">
-      <Link href="/donate"><span className="pathway-number">01</span><div><h2>Make a difference</h2><p>Support everyday care.</p></div><ArrowRight size={22}/></Link>
-      <Link href="/volunteer"><span className="pathway-number">02</span><div><h2>Give your time</h2><p>Be part of our community.</p></div><ArrowRight size={22}/></Link>
-      <Link href="/causes"><span className="pathway-number">03</span><div><h2>See our work</h2><p>Meet the people you support.</p></div><ArrowRight size={22}/></Link>
+      <Link href="/donate">
+        <span className="pathway-icon"><HandHeart aria-hidden="true"/></span>
+        <div><h2>Make a donation</h2><p>Support everyday care.</p></div>
+        <ArrowRight size={20} aria-hidden="true"/>
+      </Link>
+      <Link href="/volunteer">
+        <span className="pathway-icon"><Users aria-hidden="true"/></span>
+        <div><h2>Give your time</h2><p>Volunteer with us.</p></div>
+        <ArrowRight size={20} aria-hidden="true"/>
+      </Link>
+      <Link href="/causes">
+        <span className="pathway-icon"><BookOpen aria-hidden="true"/></span>
+        <div><h2>See our work</h2><p>Explore our programmes.</p></div>
+        <ArrowRight size={20} aria-hidden="true"/>
+      </Link>
     </nav>
     {video && <dialog ref={dialog} className="story-dialog" aria-label="Hill Charity story video" onCancel={() => setVideo(null)} onClose={() => setVideo(null)} onClick={e => { if (e.target === e.currentTarget) setVideo(null); }}>
       <div className="story-video"><button autoFocus aria-label="Close video" onClick={() => setVideo(null)}><X size={24}/></button><iframe src={video} title="Hill Charity story" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
